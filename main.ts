@@ -1,3 +1,7 @@
+// Lumen Loop's entrypoint prepares the finished game and its preview captures for handoff.
+// It copies game/ and screenshots/ into MAKEFUN_OUTPUT_DIR, using /output when unset.
+// The kit's buildDossier helper then writes dossier.json from that staged bundle.
+
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
