@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {World} from '../game/src/world.js';
+import {MODE,STEP} from '../game/src/config.js';
+import {bladeDistance} from '../game/src/geometry.js';
+const w=new World(7331);
+assert.equal(w.mode,MODE.TITLE);w.action('start');assert.equal(w.mode,MODE.PLAYING);assert.equal(w.lives,3);
+const x=w.player.x;w.step(STEP,{x:1,y:0});assert.ok(w.player.x>x);
+w.action('pause');const frozen=w.player.x;w.step(STEP,{x:-1});assert.equal(w.player.x,frozen);w.action('pause');assert.equal(w.mode,MODE.PLAYING);
+w.action('restart');assert.equal(w.score,0);assert.equal(w.wave,1);assert.equal(w.nodesCollected,0);assert.equal(w.lives,3);
+w.player.x=w.target.x;w.player.y=w.target.y;w.invulnerable=1;w.step(STEP,{});assert.equal(w.nodesCollected,1);assert.equal(w.score,100);
+w.nodesCollected=w.rules.nodes-1;w.spawnTarget();w.target.age=0;w.player.x=w.target.x;w.player.y=w.target.y;w.step(STEP,{});assert.ok(w.clearTimer>0);w.step(.7,{});assert.equal(w.wave,2);assert.ok(w.score>=600);
+w.score=9900;w.nextLife=10000;w.addScore(150);assert.equal(w.lives,4);assert.equal(w.extraLife,.8);
+w.startWave(11);assert.equal(w.blades.length,4);assert.equal(w.decoys.length,1);w.player.x=w.decoys[0].x;w.player.y=w.decoys[0].y;w.invulnerable=1;w.step(STEP,{});assert.equal(w.reason,'DECOY');assert.equal(w.decoys.length,0);
+const near=new World(7331);near.reset();near.startWave(9);near.target=null;const b=near.blades[0],angle=b.angle+Math.asin(30/120);near.player.x=480+120*Math.cos(angle);near.player.y=292+120*Math.sin(angle);near.step(STEP,{x:Math.sin(angle),y:-Math.cos(angle)});assert.ok(near.nearRing>0);assert.equal(near.reason,'NEAR MISS');assert.equal(near.lives,3);
+const hit=new World(7331);hit.reset();hit.startWave(9);hit.target=null;const hb=hit.blades[0],ha=hb.angle-hit.rules.speed*STEP;hit.player.x=480+120*Math.cos(ha);hit.player.y=292+120*Math.sin(ha);hit.lives=1;hit.step(STEP,{});assert.equal(hit.mode,MODE.GAMEOVER);assert.equal(hit.reason,'BLADE CONTACT');assert.equal(hit.finalScore,hit.score);
+hit.action('restart');assert.equal(hit.mode,MODE.PLAYING);assert.equal(hit.lives,3);assert.equal(hit.score,0);
+console.log('world rules: start, move, pause, resume, restart, collect, score threshold, decoy, near-miss, blade contact, gameover and restart passed');
